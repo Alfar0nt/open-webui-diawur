@@ -1,0 +1,178 @@
+/* styles/article.css — W2 v2. Article column, Prev/Next, intro panel, Example cards, placeholder.
+   Colors/typography only via tokens.css — no hardcoded hex. */
+
+/* The article owns the 230/300 gutters (spec §12.3); null out chrome.css's body padding so it
+   isn't applied twice (double offset squeezes the column to ~220px at 1280). */
+body:has(#article-mount) { padding-left: 0; padding-right: 0; }
+
+#article-mount {
+  margin-left: var(--sidebar-w);
+  margin-right: var(--rail-w);
+  max-width: var(--article-max);
+  padding: 24px 16px 80px;
+  min-height: 70vh;
+}
+.art { position: relative; }
+
+@media (max-width: 1239px) {
+  #article-mount { margin-right: 0; } /* rail is hidden under this width (chrome.css) */
+}
+
+.art-title {
+  margin: 8px 0 12px;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.art-bookmark {
+  position: absolute;
+  top: 44px;
+  right: 16px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.art-nav {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 24px;
+}
+
+.art-prev, .art-next {
+  padding: 8px 19px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.art-prev {
+  background: var(--btn-prev-bg);
+  color: var(--btn-prev-text);
+  border: 1px solid var(--btn-prev-border);
+}
+.art-next {
+  background: var(--w3-green);
+  color: var(--topbar-bg); /* white in both themes */
+  border: 0;
+}
+.art-prev:hover, .art-btn:hover { background: var(--example-bg); }
+.art-next:hover { background: var(--w3-green-hover); }
+
+.intro {
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--info-bg);
+  border-left: 6px solid var(--info-border);
+}
+
+.art-body p {
+  margin: 0 0 20px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.art-body h2, .art-q {
+  margin: 28px 0 12px;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.art-body ul, .art-body ol { margin: 0 0 20px; padding-left: 24px; }
+.art-body li { font-size: 17px; line-height: 1.5; }
+.art-body :not(pre) > code {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: var(--example-bg);
+  font-family: var(--font-code);
+  font-size: 15px;
+}
+
+/* ---------- "Example" cards (wrapExamples output) ---------- */
+.example {
+  margin: 16px 0;
+  padding: 8px 20px;
+  border-radius: 5px;
+  background: var(--example-bg);
+}
+.example-title {
+  margin: 4px 0 8px;
+  font-size: 18px;
+  font-weight: 400;
+}
+.example-code pre {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  background: var(--code-bg);
+  border-left: 4px solid var(--code-border);
+  overflow-x: auto;
+}
+.example-code code {
+  font-family: var(--font-code);
+  font-size: 15px;
+}
+.example-actions { display: flex; gap: 12px; padding-bottom: 8px; }
+.example-btn {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--w3-green);
+  color: var(--topbar-bg);
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.example-btn:hover { background: var(--w3-green-hover); }
+.example-btn-ghost {
+  background: var(--btn-prev-bg);
+  color: var(--btn-prev-text);
+  border: 1px solid var(--btn-prev-border);
+}
+.example-btn-ghost:hover { background: var(--example-bg); color: var(--btn-prev-text); }
+
+/* vendor ships only the light hljs palette; re-tint the common scopes for dark via tokens. */
+.hljs { background: transparent; }
+html[data-theme="dark"] .hljs { color: var(--text); }
+html[data-theme="dark"] .hljs-keyword,
+html[data-theme="dark"] .hljs-built_in,
+html[data-theme="dark"] .hljs-title { color: var(--w3-green); }
+html[data-theme="dark"] .hljs-string,
+html[data-theme="dark"] .hljs-literal { color: var(--footer-text); }
+html[data-theme="dark"] .hljs-comment { color: var(--muted); }
+
+/* ---------- loading placeholder (shown between chat:start and chat:full) ---------- */
+.art-placeholder { max-width: 640px; margin: 8px 0 24px; }
+.ph-line {
+  height: 14px;
+  margin: 0 0 10px;
+  border-radius: 4px;
+  background: var(--example-bg);
+  animation: ph-pulse 1.4s ease-in-out infinite;
+}
+.ph-line:nth-child(2) { width: 92%; }
+.ph-line:nth-child(3) { width: 68%; }
+.ph-note { margin-top: 6px; font-size: 14px; color: var(--muted); }
+@keyframes ph-pulse { 50% { opacity: 0.45; } }
+
+.art-error {
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--example-bg);
+  border-left: 4px solid var(--info-border);
+}
+.art-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--btn-prev-border);
+  border-radius: 5px;
+  background: var(--btn-prev-bg);
+  color: var(--btn-prev-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.art-tool {
+  margin: 6px 0;
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--muted);
+}

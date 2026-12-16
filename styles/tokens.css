@@ -1,0 +1,99 @@
+/* Design tokens — LOCKED contract (Planner). Exact values sliced from w3schools.com/sql/default.asp.
+   Components must not hardcode hex. */
+:root {
+  /* brand + chrome */
+  --w3-green: #04AA6D;
+  --w3-green-hover: #059862;
+  --w3-dark-charcoal: #282A35;
+
+  /* geometry */
+  --topbar-h: 56px;
+  --subnav-h: 33px;
+  --sidebar-w: 230px;
+  --rail-w: 300px;
+  --article-max: 875px;
+
+  /* typography */
+  --font-ui: "Segoe UI", -apple-system, Arial, Verdana, sans-serif;
+  --font-code: Consolas, Menlo, "Courier New", monospace;
+
+  /* light theme */
+  --bg: #FFFFFF;
+  --text: #000000;
+  --muted: #666666;
+  --link: #04AA6D;
+  --topbar-bg: #FFFFFF;
+  --topbar-text: #000000;
+  --topbar-border: #E7E9EB;
+  --subnav-bg: #282A35;
+  --subnav-text: #F1F1F1;
+  --subnav-active-bg: #EBEDEE;
+  --subnav-active-text: #000000;
+  --sidebar-bg: #FFFFFF;
+  --sidebar-text: #000000;
+  --sidebar-header: #888888;
+  --sidebar-active-bg: #D5D9DD;
+  --sidebar-active-border: #04AA6D;
+  --example-bg: #EBEDEE;
+  --code-bg: #FFFFFF;
+  --code-border: #04AA6D;
+  --info-bg: #D9EEE1;
+  --info-border: #04AA6D;
+  --btn-prev-bg: #FFFFFF;
+  --btn-prev-text: #000000;
+  --btn-prev-border: #000000;
+  --rail-bg: transparent;
+  --footer-bg: #282A35;
+  --footer-text: #DDDDDD;
+}
+
+html[data-theme="dark"] {
+  --bg: #1D2A35;
+  --text: #DDDDDD;
+  --muted: #AAAAAA;
+  --topbar-bg: #FFFFFF;
+  --topbar-text: #000000;
+  --topbar-border: #E7E9EB;
+  --subnav-bg: #0D1721;
+  --subnav-text: #F1F1F1;
+  --subnav-active-bg: #EBEDEE;
+  --subnav-active-text: #000000;
+  --sidebar-bg: #15202B;
+  --sidebar-text: #DDDDDD;
+  --sidebar-header: #888888;
+  --sidebar-active-bg: #38444D;
+  --sidebar-active-border: #04AA6D;
+  --example-bg: #38444D;
+  --code-bg: #15202B;
+  --code-border: #282C34;
+  --info-bg: #193D3D;
+  --info-border: #04AA6D;
+  --btn-prev-bg: #1D2A35;
+  --btn-prev-text: #DDDDDD;
+  --btn-prev-border: #DDDDDD;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+code, pre { font-family: var(--font-code); }
+a { color: var(--link); }
+[hidden] { display: none !important; }
+
+/* ---- Decoy page (Planner-owned markup) ---- */
+#decoy-root { position: fixed; inset: 0; z-index: 9999; background: #FFFFFF; color: #000; overflow: auto; font-family: var(--font-ui); }
+.decoy-top { background: var(--w3-green); color: #fff; padding: 12px 24px; font-weight: 700; }
+.decoy-wrap { display: flex; gap: 24px; max-width: 1000px; margin: 0 auto; padding: 24px; }
+.decoy-side { width: 230px; }
+.decoy-side h3 { color: #888; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; }
+.decoy-side nav a { display: block; padding: 4px 8px; color: #000; text-decoration: none; }
+.decoy-article { flex: 1; }
+.decoy-article h1 { font-size: 42px; font-weight: 400; }
+.decoy-info { background: #D9EEE1; border-left: 6px solid #04AA6D; padding: 16px; margin: 16px 0; }
+.decoy-example { background: #EBEDEE; padding: 8px 20px; border-radius: 5px; }
+.decoy-example pre { background: #fff; border-left: 4px solid #04AA6D; padding: 8px 12px; margin: 0; }

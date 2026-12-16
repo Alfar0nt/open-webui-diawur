@@ -1,0 +1,6 @@
+{
+  "baseUrl": "http://127.0.0.1:20128/v1",
+  "model": "worker-1",
+  "systemPrompt": "You are a concise W3Schools-style coding tutor. Answer with a short definition, a syntax block, and a practical example.",
+  "bridgeUrl": "http://127.0.0.1:3001"
+}

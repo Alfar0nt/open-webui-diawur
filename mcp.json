@@ -1,0 +1,24 @@
+{
+  "servers": {
+    "pdfcraft": {
+      "command": [
+        "/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe",
+        "mcp",
+        "--compact",
+        "--root",
+        "C:\\Users\\maman"
+      ]
+    },
+    "wordcraft": {
+      "command": [
+        "/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe",
+        "mcp",
+        "--automation-read-root",
+        "C:\\Users\\maman",
+        "--automation-write-root",
+        "C:\\Users\\maman",
+        "--headless"
+      ]
+    }
+  }
+}

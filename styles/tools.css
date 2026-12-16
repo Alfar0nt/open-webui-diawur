@@ -1,0 +1,15 @@
+/* tools.css — owned by W3; tokens only */
+.tools-panel { padding: 1rem; color: var(--w3-text); }
+.tools-panel h3 { margin: 0 0 .5rem; color: var(--w3-green); }
+.tools-panel h4 { margin: .75rem 0 .25rem; }
+.tools-panel ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.tools-panel button {
+  background: var(--w3-card);
+  color: var(--w3-text);
+  border: 1px solid var(--w3-green);
+  border-radius: 4px;
+  padding: .25rem .5rem;
+  cursor: pointer;
+}
+.tools-panel button:hover { background: var(--w3-green); color: #fff; }
+html[data-theme="dark"] .tools-panel { color: var(--w3-text-dark); }

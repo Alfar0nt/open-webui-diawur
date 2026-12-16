@@ -1,0 +1,11 @@
+# deps / build
+node_modules/
+
+# local secrets / test artifacts
+e2e-key.txt
+.playwright-mcp/
+
+# os / editor / logs
+.DS_Store
+*.log
+Thumbs.db
