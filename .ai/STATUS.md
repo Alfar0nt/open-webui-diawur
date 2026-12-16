@@ -65,5 +65,5 @@ Tiap worker hanya menulis di bloknya sendiri. Jangan sentuh blok lain, `.ai/IMPL
 ## W3 (`wY:p4`)
 - Task 9 bridge: _selesai_ (`tools/mcp-bridge.mjs`, `mcp.json`, `tests/bridge.test.mjs`)
 - Task 10 mcp client: _selesai_ (`js/mcp.js`, `styles/tools.css`)
-- Task 11 integrasi PDF: _terverifikasi manual_ (bridge hidup, `POST /tools/call` pdfcraft `doc_open` baca PDF nyata di `C:\Users\maman`)
+- Task 11 integrasi PDF: _terverifikasi manual_ (bridge hidup, `POST /tools/call` pdfcraft `doc_open` baca PDF nyata di `C:\Users\YourName`)
 - Catatan: wordcraft ganti flag `--automation-read-root`/`--automation-write-root`/`--headless` (bukan `--root`); bridge bind `127.0.0.1`, timeout 30s, cache proses, `MCP_CONFIG` override

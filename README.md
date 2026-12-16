@@ -16,18 +16,25 @@ No build step, no `npm install` — the app is a static site served as-is.
 Paste this into your AI agent (Claude Code, Cursor, OpenCode, etc.):
 
 ```
-Clone and set up this project on my machine:
+Clone and set up this project on my machine.
 
+BEFORE you start, ask me ONE question and wait for my answer:
+"Do you want local PDF/DOCX reading via the MCP bridge (pdfcraft/wordcraft)?
+ - If YES: I will also start the bridge and you must set your file folder in mcp.json.
+ - If NO:  skip the bridge entirely."
+
+Then:
 1. git clone https://github.com/Alfar0nt/open-webui-diawur.git
 2. cd open-webui-diawur
 3. Confirm `command -v node` resolves to a Linux/WSL node (v18+). Stop and tell me if it does not.
 4. There is nothing to build or install — it is a static site. Do NOT run npm install.
 5. Start the local server:  npx --yes serve . -l 3000
 6. Report the local URL (http://localhost:3000) when it is up.
-7. Do NOT commit or push anything.
-
-Optional (only if I use pdfcraft/wordcraft): also start the MCP bridge with
-`node tools/mcp-bridge.mjs --port 3001`.
+7. Only if I answered YES to the MCP question:
+   - open mcp.json and replace `C:\Users\YourName` with the folder I want readable,
+   - then start the bridge:  node tools/mcp-bridge.mjs --port 3001
+   - tell me to enable "Aktifkan MCP lokal" in the app Settings.
+8. Do NOT commit or push anything.
 ```
 
 ---
@@ -100,10 +107,10 @@ Edit this file to change the shipped defaults. (A value saved in Settings overri
 ## 5. Customize
 
 - **Default model / system prompt / base URL** → edit `config.json`.
-- **MCP servers and file roots** → edit `mcp.json`. Each server is a `command` array; adjust the executable path and the read root (default `C:\Users\maman`). Restart the bridge after editing.
+- **MCP servers and file roots** → edit `mcp.json`. Each server is a `command` array; adjust the executable path and the read root (default `C:\Users\YourName`). Restart the bridge after editing.
 
   ```json
-  { "servers": { "pdfcraft": { "command": [".../pdfcraft-cli.exe", "mcp", "--compact", "--root", "C:\\Users\\maman"] } } }
+  { "servers": { "pdfcraft": { "command": [".../pdfcraft-cli.exe", "mcp", "--compact", "--root", "C:\\Users\\YourName"] } } }
   ```
 
 - **Ports** → app: `npx --yes serve . -l <port>`; bridge: `node tools/mcp-bridge.mjs --port <port>` (then set the matching **Bridge URL** in Settings).
@@ -112,9 +119,9 @@ Edit this file to change the shipped defaults. (A value saved in Settings overri
 
 ### Reading local files through MCP
 
-The pdfcraft/wordcraft servers only read files **under their configured root** (default `C:\Users\maman`). Put the PDF/DOCX anywhere under that folder, enable MCP, and reference it by its **Windows path**, e.g.:
+The pdfcraft/wordcraft servers only read files **under their configured root** (default `C:\Users\YourName`). Put the PDF/DOCX anywhere under that folder, enable MCP, and reference it by its **Windows path**, e.g.:
 
-> Read `C:\Users\maman\Documents\report.pdf` and summarize it.
+> Read `C:\Users\YourName\Documents\report.pdf` and summarize it.
 
 ---
 

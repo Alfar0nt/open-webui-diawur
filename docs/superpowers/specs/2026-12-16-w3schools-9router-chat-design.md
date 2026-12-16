@@ -52,7 +52,7 @@ Backend LLM = **9Router** (OpenAI-compatible, `http://127.0.0.1:20128/v1`). Semu
 - Serve: `npx serve . -l 3000`. Bridge: `node tools/mcp-bridge.mjs --port 3001`.
 - 9Router: `http://127.0.0.1:20128/v1`, header `Authorization: Bearer <key>`.
 - MCP stdio exe: `/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe`,
-  `/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe`. pdfcraft root `C:\Users\maman`.
+  `/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe`. pdfcraft root `C:\Users\YourName`.
 - Repo di `/mnt/d/...` → I/O Git lebih lambat; jaga ukuran task.
 - **Tidak** `git commit`/`git push` otomatis.
 - Test browser: Playwright MCP (Brave `--headless --isolated`) + Brave DevTools.
@@ -203,8 +203,8 @@ Settings. Bila `apiKey` kosong / `401` → pesan "periksa kunci di Pengaturan".
 - `mcp.json`:
 ```json
 { "servers": {
-  "pdfcraft": { "command":["/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe","mcp","--compact","--root","C:\\Users\\maman"] },
-  "wordcraft":{ "command":["/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe","mcp","--automation-read-root","C:\\Users\\maman","--automation-write-root","C:\\Users\\maman","--headless"] }
+  "pdfcraft": { "command":["/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe","mcp","--compact","--root","C:\\Users\\YourName"] },
+  "wordcraft":{ "command":["/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe","mcp","--automation-read-root","C:\\Users\\YourName","--automation-write-root","C:\\Users\\YourName","--headless"] }
 }}
 ```
 - **Harden bridge:** bind `127.0.0.1` (bukan `0.0.0.0`); `spawn(cmd[0],cmd.slice(1))` **tanpa** `shell:true`
@@ -212,7 +212,7 @@ Settings. Bila `apiKey` kosong / `401` → pesan "periksa kunci di Pengaturan".
   abaikan notification (tanpa `id`); reject pending saat proses exit; timeout handshake ≥30s; cache proses/server;
   `notifications/initialized` terkirim; output besar (text PDF) diteruskan utuh (tanpa truncation);
   baca config dari env `MCP_CONFIG` atau `--config` (default `./mcp.json`) agar test bisa inject fake server.
-- **Root akses** dibatasi `C:\Users\maman` oleh server; path di luar ditolak — dokumentasikan batas ini.
+- **Root akses** dibatasi `C:\Users\YourName` oleh server; path di luar ditolak — dokumentasikan batas ini.
 
 ### 7.8 Tool-loop
 
@@ -283,7 +283,7 @@ per-sesi; panic key meng-abort semua. Tak ada delta bocor ke sesi lain (guard `s
 - Playwright MCP: skenario end-to-end (home → search → stream → Example → follow-up → sidebar rename/delete → panic).
 - Brave DevTools: konsol bersih, cek tak ada permintaan ke host eksternal selain ke 9Router & bridge,
   audit tak ada string terlarang, cek CORS bridge.
-- Uji baca PDF nyata di bawah `C:\Users\maman`.
+- Uji baca PDF nyata di bawah `C:\Users\YourName`.
 - Item `[x]` di `.ai/IMPLEMENTATION-PLAN.md` hanya setelah DoD lulus di branch integrasi.
 
 ## 10. Yang diserahkan ke Builder

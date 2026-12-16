@@ -6,7 +6,7 @@
         "mcp",
         "--compact",
         "--root",
-        "C:\\Users\\maman"
+        "C:\\Users\\YourName"
       ]
     },
     "wordcraft": {
@@ -14,9 +14,9 @@
         "/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe",
         "mcp",
         "--automation-read-root",
-        "C:\\Users\\maman",
+        "C:\\Users\\YourName",
         "--automation-write-root",
-        "C:\\Users\\maman",
+        "C:\\Users\\YourName",
         "--headless"
       ]
     }

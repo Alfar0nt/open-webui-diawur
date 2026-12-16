@@ -216,12 +216,12 @@ Jalankan test: `node --test tests/`. Serve: `npx serve . -l 3000`. Bridge: `node
 
 **Interfaces (Produces, HTTP):** `GET /health`→`{ok,servers:[{name,ready}]}`; `GET /servers`; `POST /tools/list` `{server}`→`{tools}`; `POST /tools/call` `{server,name,arguments}`→`{content,isError}`. CORS `*` + preflight 204. CLI `--port 3001`.
 
-- [ ] **Step 1: `mcp.json`** — servers `pdfcraft` (`["/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe","mcp","--compact","--root","C:\\Users\\maman"]`) + `wordcraft` (`["/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe","mcp","--root","C:\\Users\\maman"]`) — verifikasi format argumen wordcraft saat runtime.
+- [ ] **Step 1: `mcp.json`** — servers `pdfcraft` (`["/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe","mcp","--compact","--root","C:\\Users\\YourName"]`) + `wordcraft` (`["/mnt/c/Program Files/ArtCraft/WordCraft/wordcraft-cli.exe","mcp","--root","C:\\Users\\YourName"]`) — verifikasi format argumen wordcraft saat runtime.
 - [ ] **Step 2: Test gagal** `tests/bridge.test.mjs` — spawn **fake** MCP server (node one-liner yang menjawab JSON-RPC `initialize`/`tools/list`/`tools/call` newline-delimited), override `mcp.json` via env ke fake itu, start bridge di port acak, lalu: `POST /tools/list` → daftar tool; `POST /tools/call` dengan argumen ber-spasi (`Review Focus #5`) → echo benar; `OPTIONS` → 204 + header CORS.
 - [ ] **Step 3: Gagal** — `node --test tests/bridge.test.mjs` → FAIL.
 - [ ] **Step 4: Implement** — `node:http` + `child_process.spawn` **tanpa `shell:true`**; framing JSON newline; korelasi `id` + buffer partial line + queue tulis stdin; abaikan notification; reject pending saat exit; handshake `initialize`+`notifications/initialized` per server (cache proses, timeout ≥30s); `stderr`→log; config dari `MCP_CONFIG` env/`--config`; output besar utuh. Bila mode proxy CORS: tambah route `POST/GET /v1/*` → proxy ke `config.baseUrl` meneruskan `Authorization`.
 - [ ] **Step 5: Lulus** → PASS.
-- [ ] **Step 6: Verifikasi nyata (manual)** — `node tools/mcp-bridge.mjs --port 3001`; `curl -s localhost:3001/health`; baca PDF nyata di bawah `C:\Users\maman` via `POST /tools/call` `pdfcraft doc_open`→`text_extract`. Jangan commit.
+- [ ] **Step 6: Verifikasi nyata (manual)** — `node tools/mcp-bridge.mjs --port 3001`; `curl -s localhost:3001/health`; baca PDF nyata di bawah `C:\Users\YourName` via `POST /tools/call` `pdfcraft doc_open`→`text_extract`. Jangan commit.
 
 ## Task 10: `js/mcp.js` + `styles/tools.css` — klien + panel Tools — [W3 · wY:p4]
 
