@@ -24,17 +24,24 @@ BEFORE you start, ask me ONE question and wait for my answer:
  - If NO:  skip the bridge entirely."
 
 Then:
-1. git clone https://github.com/Alfar0nt/open-webui-diawur.git
-2. cd open-webui-diawur
-3. Confirm `command -v node` resolves to a Linux/WSL node (v18+). Stop and tell me if it does not.
-4. There is nothing to build or install — it is a static site. Do NOT run npm install.
-5. Start the local server:  npx --yes serve . -l 3000
-6. Report the local URL (http://localhost:3000) when it is up.
-7. Only if I answered YES to the MCP question:
-   - open mcp.json and replace `C:\Users\YourName` with the folder I want readable,
+1. Detect my platform first and adjust paths accordingly:
+   - Run `uname -a`; also check if `grep -qi microsoft /proc/version` reports WSL.
+   - If running inside WSL (Linux): executable paths in mcp.json use `/mnt/c/Program Files/...`.
+   - If native Windows (PowerShell/CMD): executable paths use `C:\Program Files\...`.
+   - File roots stay Windows-style (`C:\Users\...`) in both cases, since the MCP servers are Windows CLIs.
+   - Tell me which platform you detected before continuing.
+2. git clone https://github.com/Alfar0nt/open-webui-diawur.git
+3. cd open-webui-diawur
+4. Confirm `command -v node` resolves to a Linux/WSL node (v18+). Stop and tell me if it does not.
+5. There is nothing to build or install — it is a static site. Do NOT run npm install.
+6. Start the local server:  npx --yes serve . -l 3000
+7. Report the local URL (http://localhost:3000) when it is up.
+8. Only if I answered YES to the MCP question:
+   - open mcp.json and set the executable paths for my platform (see step 1),
+   - replace `C:\Users\YourName` in the read-root args with the folder I want readable,
    - then start the bridge:  node tools/mcp-bridge.mjs --port 3001
    - tell me to enable "Aktifkan MCP lokal" in the app Settings.
-8. Do NOT commit or push anything.
+9. Do NOT commit or push anything.
 ```
 
 ---
@@ -112,6 +119,12 @@ Edit this file to change the shipped defaults. (A value saved in Settings overri
   ```json
   { "servers": { "pdfcraft": { "command": [".../pdfcraft-cli.exe", "mcp", "--compact", "--root", "C:\\Users\\YourName"] } } }
   ```
+
+  **Path style depends on where you run it** (the MCP servers are Windows `.exe` CLIs, so their *arguments* always use Windows paths):
+  - **Inside WSL** — executable paths are `/mnt/...`, e.g. `"/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe"`. This is what the committed `mcp.json` uses.
+  - **Native Windows** (PowerShell/CMD) — executable paths are drive-letter, e.g. `"C:\\Program Files\\ArtCraft\\PdfCraft\\pdfcraft-cli.exe"`.
+  - Detect: `grep -qi microsoft /proc/version && echo WSL || echo not-WSL`. On native Windows that file does not exist.
+  - File roots stay Windows-style (`C:\Users\...`) in both cases.
 
 - **Ports** → app: `npx --yes serve . -l <port>`; bridge: `node tools/mcp-bridge.mjs --port <port>` (then set the matching **Bridge URL** in Settings).
 - **Panic / hide** → press **`Ctrl+Shift+X`** to replace the page with a static tutorial view.
