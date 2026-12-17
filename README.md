@@ -34,7 +34,7 @@ Then:
 3. cd open-webui-diawur
 4. Confirm `command -v node` resolves to a Linux/WSL node (v18+). Stop and tell me if it does not.
 5. There is nothing to build or install — it is a static site. Do NOT run npm install.
-6. Start the local server:  npx --yes serve . -l 3000
+6. Start the local server:  npx --yes serve -s . -l 3000
 7. Report the local URL (http://localhost:3000) when it is up.
 8. Only if I answered YES to the MCP question:
    - open mcp.json and set the executable paths for my platform (see step 1),
@@ -58,10 +58,12 @@ cd open-webui-diawur
 ## 3. Run locally
 
 ```bash
-npx --yes serve . -l 3000
+npx --yes serve -s . -l 3000
 ```
 
 Open **http://localhost:3000**.
+
+`-s` (single-page mode) keeps reload working while panic mode shows `/sql/` in the address bar.
 
 Optional MCP bridge (needed only for the pdfcraft/wordcraft tools):
 
@@ -126,8 +128,8 @@ Edit this file to change the shipped defaults. (A value saved in Settings overri
   - Detect: `grep -qi microsoft /proc/version && echo WSL || echo not-WSL`. On native Windows that file does not exist.
   - File roots stay Windows-style (`C:\Users\...`) in both cases.
 
-- **Ports** → app: `npx --yes serve . -l <port>`; bridge: `node tools/mcp-bridge.mjs --port <port>` (then set the matching **Bridge URL** in Settings).
-- **Panic / hide** → press **`Ctrl+Shift+X`** to replace the page with a static tutorial view.
+- **Ports** → app: `npx --yes serve -s . -l <port>`; bridge: `node tools/mcp-bridge.mjs --port <port>` (then set the matching **Bridge URL** in Settings).
+- **Panic / hide** → press **`Ctrl+Shift+X`** to replace the page with a static tutorial view. The chapter list still works (same 20 SQL lessons, read-only). Press the same keys again to return.
 - **Theme** → toggle in the top bar, or via Settings.
 
 ### Reading local files through MCP

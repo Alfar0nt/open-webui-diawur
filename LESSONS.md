@@ -18,6 +18,16 @@
 - Query awal tidak terkirim: `home.js` emit `session:new` hanya `{session}`, handler View2 hanya membuka
   sesi → tak ada stream. Perbaikan: kirim `prompt` + append user message + `sendChat` di handler `session:new`.
 - Verifikasi E2E dengan browser nyata (Playwright) menangkap kedua bug di atas yang lolos dari unit test.
+- Guard "jangan double render" di listener bus bisa mematikan sinkronisasi UI: `session:open` early-return
+  melewati `renderSessionList()` sehingga item sesi tidak pernah dapat `.active`. Emitter wajib
+  menyelesaikan seluruh update UI sebelum emit, atau guard harus tetap menjalankan bagian render.
+- Path aset relatif (`./assets/...`) di `index.html` patah setelah `history.replaceState('/sql/')` (panic):
+  favicon di-reload relatif ke `/sql/` -> 404. Aset root shell pakai path absolut `/assets/...`.
+- Selector E2E harus diverifikasi ke markup nyata (`.settings-modal`, bukan `.settings-panel`);
+  kelas salah = asersi palsu negatif, bukan bug aplikasi.
+- SPA fallback (`serve -s`) + path aset relatif = modul `.js` di-serve sebagai `text/html` setelah URL
+  diganti ke `/sql/` -> "Failed to load module script: MIME type text/html". Shell terlihat tapi kosong,
+  jadi asersi "hidden=false" menipu. Semua aset shell pakai path absolut; uji reload di path palsu.
 
 ## 9Router
 - CORS `access-control-allow-origin: *` ADA → browser bisa memanggil `/v1/*` langsung (tak perlu proxy).

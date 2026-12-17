@@ -4,9 +4,10 @@ import { bus, emit } from './bus.js';
 import { CHAPTERS } from './lessons.js';
 import {
   getSettings, setTheme, getTheme, createSession, setActiveId,
-  listSessions, deleteSession,
+  listSessions, deleteSession, getActiveId,
 } from './store.js';
 import { openSettings as openSettingsModal } from './settings.js';
+import { abort } from './chat.js';
 
 const TABS = [
   'HTML','CSS','JAVASCRIPT','SQL','PYTHON','JAVA','PHP','C','C++','C#',
@@ -52,6 +53,7 @@ function setSidebarActive(kind) {
   // kind: 'chapter' | 'session' | null -> clear both
   if (kind === 'chapter') {
     document.querySelectorAll('#session-list .session-item').forEach((li) => li.classList.remove('active'));
+    activeSessionId = null;
   } else if (kind === 'session') {
     document.querySelectorAll('#chapter-list .chapter-item').forEach((li) => li.classList.remove('active'));
     activeChapterSlug = null;
@@ -130,7 +132,7 @@ function wireTopBar(mount) {
     mount.querySelector('#theme-toggle').textContent = t === 'dark' ? '☀' : '🌙';
   });
 
-  mount.querySelector('#menu').addEventListener('click', () => openSettingsModal());
+  mount.querySelector('#menu').addEventListener('click', () => openSettingsModal(document.getElementById('menu')));
 
   mount.querySelector('.brand').addEventListener('click', () => {
     const sess = createSession({ title: 'New Tutorial', categoryTab: activeTab });
@@ -182,12 +184,14 @@ function wireSidebar(mount) {
     emit('session:new', { session: sess, prompt: '' });
   });
   bus.addEventListener('session:open', (e) => {
+    if (activeSessionId === e.detail.id) return; // already synced by the emitter
     setActiveId(e.detail.id);
     activeSessionId = e.detail.id;
     setSidebarActive('session');
     renderSessionList();
   });
   bus.addEventListener('session:new', (e) => {
+    if (activeSessionId === e.detail.session.id) return;
     setActiveId(e.detail.session.id);
     activeSessionId = e.detail.session.id;
     setSidebarActive('session');
@@ -232,27 +236,69 @@ export function renderSessionList() {
     const li = document.createElement('li');
     li.className = 'session-item' + (s.id === activeSessionId ? ' active' : '');
     li.dataset.id = s.id;
+    li.tabIndex = -1;
     li.innerHTML = `
       <span class="session-title">${escapeHtml(s.title)}</span>
       <span class="session-meta">${escapeHtml(s.categoryTab)}</span>
       <button class="session-del" aria-label="Hapus ${escapeHtml(s.title)}">×</button>
     `;
     li.addEventListener('click', (e) => {
-      if (e.target.classList.contains('session-del')) {
+      if (e.target.closest('.session-del')) {
         e.stopPropagation();
-        deleteSession(s.id);
-        if (s.id === activeSessionId) activeSessionId = null;
-        setSidebarActive(null);
-        renderSessionList();
+        handleDelete(s);
         return;
       }
       setActiveId(s.id);
       activeSessionId = s.id;
       setSidebarActive('session');
+      renderSessionList();
       emit('session:open', { id: s.id });
     });
     list.appendChild(li);
   });
+}
+
+// Hapus sesi: hanya sesi aktif (dan bukan mode lesson) yang mengubah artikel.
+// Sesi aktif -> sesi terbaru yang tersisa, atau lesson sql-home bila kosong.
+function handleDelete(s) {
+  const wasActive = (s.id === activeSessionId || s.id === getActiveId()) && !activeChapterSlug;
+  const items = [...(document.getElementById('session-list')?.querySelectorAll('.session-item') || [])];
+  const idx = Math.max(0, items.findIndex((el) => el.dataset.id === s.id));
+  abort(s.id);
+  deleteSession(s.id);
+
+  if (!wasActive) {
+    renderSessionList();
+    return;
+  }
+
+  const remaining = listSessions().sort((a, b) => b.createdAt - a.createdAt);
+  if (remaining.length) {
+    const next = remaining[0];
+    activeSessionId = next.id;
+    setActiveId(next.id);
+    setSidebarActive('session');
+    emit('session:open', { id: next.id });
+  } else {
+    activeSessionId = null;
+    setActiveId(null);
+    setSidebarActive(null);
+    emit('lesson:open', { slug: 'sql-home' });
+  }
+  renderSessionList();
+  focusSessionList(idx);
+}
+
+function focusSessionList(preferIndex) {
+  const list = document.getElementById('session-list');
+  if (!list) return;
+  const items = [...list.querySelectorAll('.session-item')];
+  if (!items.length) {
+    document.getElementById('btn-new')?.focus();
+    return;
+  }
+  const pick = items[Math.min(Math.max(preferIndex, 0), items.length - 1)] || items[0];
+  pick.focus();
 }
 
 // Backwards-compat alias (renderSidebarList panggil session list).

@@ -80,3 +80,46 @@ Plan: [`docs/superpowers/plans/2026-12-17-chapter-sidebar-footer.md`](../docs/su
 
 ## W2 (`wY:p3`)
 - [x] `renderLesson(slug)` dari `LESSONS`; default `sql-home`; `lesson:open`; sesi/stream utuh dipertahankan; suite 30/30
+
+---
+
+# v4 — Multi-turn + Control Fixes (2 workers)
+
+Target: P0 functional + P1 keyboard/error. Desktop-only. Tanpa dependency baru, tanpa commit/push.
+Antislop mode: DURING. Label UI tetap netral (tanpa kata AI/chat/bot/LLM/assistant).
+Port: W1=3104, W2=3105, integrasi=3000. Bridge=3001 bila perlu.
+
+## Planner (`wA:p1`)
+- [x] P4.0 Baseline: serve 3000, audit E2E awal, catat hasil. Lindungi `config.json`, `mcp.json`, `opencode.json` (setup lokal, jangan diubah/commit).
+- [x] P4.1 Tulis plan v4 + blok STATUS untuk 2 worker.
+- [x] P4.2 Briefing kritik W1/W2, revisi plan, approval user (approve + dispatch).
+- [x] P4.3 Integrasi: unit 30/30; E2E integrasi (serve 3120) 22/22 PASS; e2e-w1 PASS; konsol 0. Fix planner: klik sesi tidak memasang `.active` (guard listener melewatkan render), favicon relatif 404 setelah panic -> path absolut.
+- [x] P4.4 `index.html`: link `styles/tools.css` dilepas dan file dihapus (404). Update docs/STATUS, centang plan.
+- [x] P4.5 Panic toggle (`Ctrl+Shift+X` aktif/nonaktif), `exitPanic()` pulihkan shell/title/path; aset `index.html` absolut; README `serve -s`. E2E `e2e-panic.mjs` 14/14 PASS.
+- [x] P4.6 Decoy interaktif: `js/decoy.js` render 20 chapter dari `lessons.js` (identik dengan artikel asli), nav aktif, konten read-only, sesi tersimpan tetap tersembunyi. E2E `e2e-decoy.mjs` 17/17 PASS; regresi `e2e-panic.mjs`, `e2e-integration.mjs`, unit 30/30 PASS.
+- **Milik planner:** `index.html`, `styles/tokens.css`, `js/bus.js`, `js/app.js`, `config.json`, `vendor/`, `.ai/*`, `docs/*`, `README.md`.
+
+## W1 (`wA:p2`) — Multi-turn + error map
+**Files:** `js/article.js`, `js/chat.js`, `styles/article.css` ONLY.
+**Kontrak event beku:** hanya `session:new`, `session:open`, `lesson:open`. **Jangan** pakai `session:changed` (handler artikel membaca `activeId` lokal yang bisa basi).
+- [x] **Follow-up form:** satu `<form>` + `<button type="submit">` + `input#followup-input`, label sr-only netral. Form adalah **sibling setelah `#art-body`**, bukan child (re-render `replaceChildren` tidak boleh menghapus ketikan). `renderLesson` **remove** form dari DOM; `renderArticle` append bila belum terpasang. Jangan pakai `hidden` (akan menangkap "Try it Yourself" di lesson).
+- [x] **Submit:** hanya event `submit` native (Enter dan tombol otomatis satu jalur). Guard kosong/`pending`; lalu `focusTurn(sess, prompt)` di sesi yang sama. Tidak membuat sesi baru.
+- [x] **Race disabled:** set `input.disabled = true` sinkron sebelum `focusTurn`; `syncForm()` di `renderArticle` + `chat:start`/`chat:full`/`chat:error`; `aria-busy` saat pending.
+- [x] **Try it Yourself:** otomatis jalan karena `#followup-input` ada di sesi; di lesson form absen sehingga fallback copy tetap. Tidak ada task terpisah, `markdown.js` tidak disentuh.
+- [x] **Error map:** `describeError(err, baseUrl)` tampilkan 401 (kunci), 429 (hint), status HTTP lain, dan network dengan host dari `settings.baseUrl`/`config.baseUrl`. Hapus hardcode `127.0.0.1:20128`.
+- [x] Perilaku lesson, Prev/Next, XSS, abort, tool-loop tidak berubah. Tanpa test baru (DoD Playwright).
+- **DoD:** `node --test tests/*.test.mjs` 30/30; serve 3104 + Playwright (Brave headless isolated): prompt→jawaban, follow-up di sesi sama (jumlah sesi +0), tepat +1 user dan +1 assistant, input disabled selama pending, submit kosong no-op, reload history persist, Example di lesson tetap copy (tidak ada input tersembunyi), dark mode utuh, konsol 0 error; tanpa commit.
+
+## W2 (`wA:p3`) — Delete sync + Settings keyboard + hapus panel mati
+**Files:** `js/chrome.js`, `js/settings.js`, `js/mcp.js`, `styles/chrome.css`, `styles/tools.css` ONLY.
+**Kontrak event beku:** `session:open {id}` untuk pindah sesi; `lesson:open {slug:'sql-home'}` untuk kosong. **Jangan** `session:changed`. `index.html` milik planner.
+- [x] **Delete sesi:** import `getActiveId` + `abort`; `wasActive = !activeChapterSlug && (s.id === activeSessionId || s.id === getActiveId())`. Non-aktif: delete + `renderSessionList` saja, artikel tidak berubah. Aktif: `abort(s.id)`, delete, `next = listSessions()[0]` (paling baru, urutan `createdAt desc`); bila ada `setActiveId(next.id)` + `emit('session:open',{id:next.id})` (biarkan listener chrome meng-update UI), bila kosong `activeSessionId=null` + `setActiveId(null)` + `renderSessionList()` + `emit('lesson:open',{slug:'sql-home'})`. Setelah emit fokus ke `.session-item.active` atau `#btn-new`.
+- [x] **State sinkron:** `setSidebarActive('chapter')` men-null-kan `activeSessionId`; `renderSessionList` hanya menandai sesi aktif jika `!activeChapterSlug`; item sesi `tabIndex=-1`; listener `session:open` guard agar tidak double render bila id sama.
+- [x] **Settings keyboard:** satu `closeModal()` untuk 4 jalur tutup (close, backdrop, cancel, save). `Escape` di `document` dengan guard modal terbuka; simpan pemicu di `openSettings()` sebelum fokus `#s-apikey`; restore fokus bila `isConnected`.
+- [x] **A11y modal:** `role="dialog"`, `aria-modal="true"`, `aria-labelledby` ke `<h2 id="settings-title">`; `for` hanya untuk field non-checkbox (checkbox `s-mcp` tetap implisit agar CSS `:has` tidak rusak); saat buka set `inert` pada mount shell, lepas saat tutup.
+- [x] **Hapus panel mati:** buang `panelRender` + komentar eslint di `js/mcp.js`; kosongkan isi `styles/tools.css` menjadi komentar saja, **jangan hapus file** (link masih ada sampai planner P4.4). Export lain (`getToolSchemas`, `callTool`, `listServers`, `listTools`, `getBridgeUrl`, `invalidateSchemaCache`) tetap.
+- [x] **CSS a11y:** `.session-del:focus-visible { opacity: 1; }` (1 baris).
+- **DoD:** `node --test tests/*.test.mjs` 30/30; serve 3105 + Playwright: hapus sesi aktif dengan sisa sesi → pindah ke sesi paling baru, H1 cocok, item `.active`, `store.getActiveId()` = id baru; hapus sesi terakhir → SQL HOME; hapus sesi non-aktif → artikel/H1 tidak berubah; hapus saat mode lesson → artikel tetap lesson; `Escape` tutup + fokus kembali ke `#menu`; Tab tidak keluar modal (inert); `label`/`for` terasosiasi; `styles/tools.css` tetap 200 dan kosong; import `js/mcp.js` sukses tanpa `panelRender`; dark mode modal utuh; konsol 0 error; tanpa commit.
+
+## Out of scope v4
+Mobile/responsive, bridge CORS/token, web fetch/search, fidelity polish, perubahan data lessons, commit/push.
