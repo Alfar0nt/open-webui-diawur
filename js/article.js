@@ -48,8 +48,59 @@ function shell() {
   body.id = 'art-body';
 
   root.append(h1, bookmark, nav, intro, body);
-  ui = { root, h1, nav, intro, body };
+  ui = { root, h1, nav, intro, body, form: buildFollowForm() };
   return ui;
+}
+
+// Follow-up bar: sibling after #art-body (never inside it, so re-renders don't wipe it).
+// Detached during lessons so markdown.js "Try it Yourself" falls back to Copy.
+function buildFollowForm() {
+  const form = el('form', 'followup-form');
+  form.id = 'followup';
+  form.setAttribute('aria-label', 'Ajukan pertanyaan lanjutan');
+  const label = el('label', 'sr-only', 'Tulis pertanyaan lanjutan');
+  label.setAttribute('for', 'followup-input');
+  const input = el('input', 'followup-input');
+  input.id = 'followup-input';
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.placeholder = 'Tulis pertanyaan...';
+  const send = el('button', 'followup-send', 'Kirim');
+  send.type = 'submit';
+  form.append(label, input, send);
+  form.addEventListener('submit', (e) => { e.preventDefault(); submitFollow(input); });
+  return form;
+}
+
+function syncFollowForm() {
+  if (!ui?.form) return;
+  const input = ui.form.querySelector('#followup-input');
+  const send = ui.form.querySelector('button[type="submit"]');
+  const off = !activeId || pending.has(activeId);
+  if (input) input.disabled = off;
+  if (send) send.disabled = off;
+  ui.form.setAttribute('aria-busy', String(off));
+}
+
+function submitFollow(input) {
+  const id = activeId;
+  if (!id || pending.has(id)) return; // one turn at a time
+  const clean = String(input?.value || '').trim();
+  if (!clean) { input?.focus(); return; }
+  input.value = '';
+  pending.add(id);        // guard + disable before the request leaves
+  syncFollowForm();
+  const session = store.getSession(id);
+  if (!session) { pending.delete(id); syncFollowForm(); return; }
+  store.appendMessage(id, { role: 'user', content: clean, createdAt: Date.now() });
+  const sess = store.getSession(id) || session;
+  renderArticle(sess);
+  try {
+    sendTurn(sess);
+  } catch (e) {
+    pending.delete(id); // never leave the form stuck busy
+    syncFollowForm();
+  }
 }
 
 function bodyEl() { return document.getElementById('art-body'); }
@@ -60,6 +111,7 @@ export function renderArticle(session) {
   if (!session) return renderLesson(HOME_SLUG);
 
   activeId = session.id;
+  if (!ui.form.isConnected) ui.root.append(ui.form);
   ui.h1.textContent = session.title || 'SQL Tutorial';
   ui.nav.hidden = false;
   ui.intro.hidden = true;
@@ -75,6 +127,7 @@ export function renderArticle(session) {
     }
   }
   if (pending.has(session.id)) ui.body.append(placeholder());
+  syncFollowForm();
 }
 
 export function renderLesson(slug = HOME_SLUG) {
@@ -83,6 +136,7 @@ export function renderLesson(slug = HOME_SLUG) {
   const lesson = LESSONS[slug] || LESSONS[HOME_SLUG];
   if (!lesson) return;
   activeId = null; // a lesson is not a session: Prev/Next & chat targets clear
+  ui.form.remove(); // follow-up bar is session-only; absence lets "Try it Yourself" copy
   ui.h1.textContent = lesson.h1 || lesson.title || 'SQL Tutorial';
   ui.nav.hidden = false;
   ui.intro.hidden = true;
@@ -139,9 +193,15 @@ async function focusTurn(session, prompt) {
   const clean = String(prompt || '').trim();
   if (!clean) { renderArticle(session); return; }
   store.appendMessage(session.id, { role: 'user', content: clean, createdAt: Date.now() });
+  pending.add(session.id);
   const sess = store.getSession(session.id) || session;
   renderArticle(sess);
-  sendTurn(sess);
+  try {
+    sendTurn(sess);
+  } catch (e) {
+    pending.delete(session.id); // never leave the form stuck busy
+    syncFollowForm();
+  }
 }
 
 function sendTurn(sess) {
@@ -193,18 +253,21 @@ export function initArticle() {
     if (sessionId !== activeId) return;
     removePlaceholder();
     bodyEl()?.append(placeholder());
+    syncFollowForm();
   });
   on('chat:full', ({ sessionId }) => {
     pending.delete(sessionId);
     if (sessionId !== activeId) return;
     const sess = store.getSession(sessionId);
     if (sess) renderArticle(sess);
+    syncFollowForm();
   });
   on('chat:error', ({ sessionId, error }) => {
     pending.delete(sessionId);
     if (sessionId !== activeId) return;
     removePlaceholder();
     showError(error);
+    syncFollowForm();
   });
   on('tool:activity', ({ sessionId, name, status }) => {
     if (sessionId !== activeId || !name) return;

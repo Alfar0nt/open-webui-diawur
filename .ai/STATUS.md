@@ -62,6 +62,26 @@ Tiap worker hanya menulis di bloknya sendiri. Jangan sentuh blok lain, `.ai/IMPL
 - Catatan: (1) `chat.js` punya fallback store `w3chat.v1` sampai `js/store.js` ada (auto-pakai store asli bila ada) — hapus bila W1 final. (2) `mcp.js` (W3) cek `m.getSettings` padahal `store.js` export flat → fallback config di mcp.js kemungkinan tak baca settings; bukan file W2. (3) test W1 (`store`/`api`) masih 4 fail saat blok ini ditulis.
 
 
+## v4 Planner (`wA:p1`)
+- Plan v4: **selesai** (revisi pasca-kritik W1/W2, approve user).
+- Baseline/E2E: **selesai** — unit 30/30; E2E integrasi `e2e-integration.mjs` (serve 3120, Brave headless) 22/22 PASS; `e2e-w1.mjs` PASS.
+- Fix planner saat integrasi: (1) klik sesi tidak memasang `.active` karena guard listener `session:open` melewatkan `renderSessionList` -> `renderSessionList()` ditambah di handler klik; (2) favicon/apple-touch relatif 404 setelah panic `history.replaceState('/sql/')` -> path absolut `/assets/w3-logo.svg`; (3) `styles/tools.css` dilepas dari `index.html` lalu file dihapus (404), panel mati hilang total.
+- Pasca-integrasi (permintaan user): **panic jadi toggle** — `Ctrl+Shift+X` saat decoy tampil memanggil `exitPanic()` (lepas `hidden` shell, sembunyikan decoy, pulihkan title + `pathname` asal). `Ctrl+Shift+C` bukan panic key (no-op). Semua aset `index.html` jadi absolut (`/styles/...`, `/vendor/...`, `/js/app.js`) supaya reload di `/sql/` tetap memuat modul (tanpa absolut + `serve -s`, fallback mengembalikan HTML untuk `.js` -> MIME error). README: `serve -s`.
+- E2E `e2e-panic.mjs` (serve 3121 + SPA fallback): 14/14 PASS. Regresi: unit 30/30, `e2e-integration.mjs` PASS, `e2e-w1.mjs` PASS.
+- P4.6 Decoy interaktif: `js/decoy.js` (baru) membaca `CHAPTERS`/`LESSONS` dan merender artikel read-only di decoy; nav statis di `index.html` diganti `<nav id="decoy-nav">` kosong + `<article id="decoy-article">`; CSS decoy di `styles/tokens.css` (link aktif/hover, `pre code`). Kelas `active` mengikuti chapter; klik tidak mengubah URL (`/sql/` tetap) dan tidak menyentuh store/sesi. E2E `e2e-decoy.mjs` 17/17 PASS: 20 chapter, H1/H2/kode identik dengan aplikasi asli, sesi tersimpan tidak terlihat, toggle keluar-masuk tetap bekerja, konsol 0.
+- P4.7 Audit bug 2 worker + verifikasi planner: **`REPORT.md`** di root berisi 21 temuan (4 P1, 13 P2, 4 P3) dengan file:line, bukti, dan fix minimal. Yang direproduksi planner: #1 (panic saat Settings → shell `inert` permanen), #3 (reload `/sql/` → `__W3_CONFIG = {}` karena `./config.json` relatif). Usulan v5 belum dieksekusi.
+
+## v4 W1 (`wA:p2`) — multi-turn + error map
+- **Selesai + terverifikasi.** `js/article.js` (+54/-1), `js/chat.js` (+5/-1), `styles/article.css` (+46).
+- Form `<form id="followup">` sibling setelah `#art-body`, fisik dilepas di `renderLesson` (Try it Yourself tetap copy), satu jalur submit native, guard kosong/pending, disable sinkron + `aria-busy`, error map pakai host dari settings/config.
+- Bukti: unit 30/30; e2e-w1: follow-up sesi sama (sessions 1 -> 1), msgs 2 -> 4 (user,assistant,user,assistant), disabled/aria-busy true saat pending lalu false, submit kosong 4 -> 4, Enter 6, reload 3 bubble, lesson form count 0, konsol 0.
+
+## v4 W2 (`wA:p3`) — delete sync + settings keyboard + hapus panel mati
+- **Selesai + terverifikasi** (kecuali "tools.css tetap 200", superseded P4.4: file dihapus).
+- `js/chrome.js`, `js/settings.js`, `js/mcp.js`, `styles/chrome.css`, `styles/tools.css` (dihapus planner).
+- Delete: `abort(s.id)` sebelum delete, non-aktif/lesson tidak menyentuh artikel, aktif -> sesi terbaru tersisa, kosong -> `setActiveId(null)` + SQL HOME, fokus ke tetangga/`#btn-new`. Settings: satu `closeModal`, Escape guard, focus restore, `role=dialog`/`aria-modal`/`aria-labelledby`, `for` non-checkbox saja, 7 mount `inert` (`#decoy-root` dikecualikan). `panelRender` dihapus; import `mcp.js` bersih.
+- Bukti: unit 30/30; `w2-e2e*.mjs` A-H PASS; abort terbukti (`signal.aborted false -> true`); konsol 0 (kecuali 404 probe `tools.css` yang memang sengaja dihapus).
+
 ## W3 (`wY:p4`)
 - Task 9 bridge: _selesai_ (`tools/mcp-bridge.mjs`, `mcp.json`, `tests/bridge.test.mjs`)
 - Task 10 mcp client: _selesai_ (`js/mcp.js`, `styles/tools.css`)

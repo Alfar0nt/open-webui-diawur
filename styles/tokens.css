@@ -91,9 +91,14 @@ a { color: var(--link); }
 .decoy-wrap { display: flex; gap: 24px; max-width: 1000px; margin: 0 auto; padding: 24px; }
 .decoy-side { width: 230px; }
 .decoy-side h3 { color: #888; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; }
-.decoy-side nav a { display: block; padding: 4px 8px; color: #000; text-decoration: none; }
+.decoy-side nav a { display: block; padding: 4px 8px; color: #000; text-decoration: none; cursor: pointer; }
+.decoy-side nav a:hover, .decoy-side nav a.active { background: #D9EEE1; }
 .decoy-article { flex: 1; }
 .decoy-article h1 { font-size: 42px; font-weight: 400; }
+.decoy-article h2 { font-size: 26px; font-weight: 400; margin: 28px 0 8px; }
+.decoy-article p { line-height: 1.7; }
+.decoy-article pre { background: #EBEDEE; padding: 8px 20px; border-radius: 5px; overflow: auto; }
+.decoy-article pre code { display: block; background: #fff; border-left: 4px solid #04AA6D; padding: 8px 12px; white-space: pre; }
 .decoy-info { background: #D9EEE1; border-left: 6px solid #04AA6D; padding: 16px; margin: 16px 0; }
 .decoy-example { background: #EBEDEE; padding: 8px 20px; border-radius: 5px; }
 .decoy-example pre { background: #fff; border-left: 4px solid #04AA6D; padding: 8px 12px; margin: 0; }

@@ -164,7 +164,9 @@
 .session-item .session-title { flex: 1; }
 .session-item .session-meta { font-size: 11px; opacity: 0.7; margin-left: 6px; }
 .session-del { opacity: 0; font-size: 18px; line-height: 1; background: none; border: none; color: var(--muted); cursor: pointer; padding: 0 4px; }
-.session-item:hover .session-del { opacity: 1; }
+.session-item:hover .session-del,
+.session-del:focus-visible { opacity: 1; }
+.session-item:focus-visible { outline: 2px solid var(--w3-green); outline-offset: -2px; }
 
 #rail {
   position: fixed;

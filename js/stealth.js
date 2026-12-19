@@ -1,4 +1,6 @@
 // Stealth helpers (W2): neutral tab titles + panic key → offline decoy tutorial page.
+import { installDecoyNav, renderDecoy } from './decoy.js';
+
 export const TITLES = {
   home: 'W3Schools Online Web Tutorials',
   tutorial: 'SQL Tutorial',
@@ -25,6 +27,9 @@ export function applyNeutralTitle(topic) {
 }
 
 let installed = false;
+let panicked = false;
+let prevTitle = null;
+let prevPath = null;
 
 export function installPanicKey() {
   if (installed || typeof document === 'undefined') return;
@@ -32,7 +37,8 @@ export function installPanicKey() {
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.shiftKey && (e.code === 'KeyX' || e.key?.toLowerCase() === 'x')) {
       e.preventDefault();
-      triggerPanic();
+      if (panicked) exitPanic();
+      else triggerPanic();
     }
   });
 }
@@ -44,6 +50,10 @@ const SHELL_MOUNTS = [
 ];
 
 export async function triggerPanic() {
+  if (panicked) return;
+  panicked = true;
+  prevTitle = typeof document !== 'undefined' ? document.title : null;
+  prevPath = typeof location !== 'undefined' ? location.pathname + location.search + location.hash : null;
   try {
     const chat = await import('./chat.js'); // no static cycle with stealth
     chat.abortAll?.();
@@ -52,7 +62,18 @@ export async function triggerPanic() {
   if (typeof document !== 'undefined') {
     for (const sel of SHELL_MOUNTS) document.querySelector(sel)?.setAttribute('hidden', '');
     document.getElementById('decoy-root')?.removeAttribute('hidden');
+    installDecoyNav();
+    renderDecoy();
     applyNeutralTitle('tutorial');
   }
   try { history.replaceState(null, '', '/sql/'); } catch { /* file:// or blocked */ }
+}
+
+export function exitPanic() {
+  if (!panicked || typeof document === 'undefined') return;
+  panicked = false;
+  document.getElementById('decoy-root')?.setAttribute('hidden', '');
+  for (const sel of SHELL_MOUNTS) document.querySelector(sel)?.removeAttribute('hidden');
+  if (prevTitle) document.title = prevTitle;
+  try { history.replaceState(null, '', prevPath || '/'); } catch { /* file:// or blocked */ }
 }

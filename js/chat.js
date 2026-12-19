@@ -179,6 +179,10 @@ export function abortAll() {
 
 function describeError(err) {
   if (err?.status === 401) return 'Periksa kunci di Pengaturan.';
+  if (err?.status === 429) return 'Terlalu banyak permintaan. Coba lagi sebentar lagi.';
   if (err?.status) return `Gateway menolak permintaan (HTTP ${err.status}).`;
-  return 'Gateway 127.0.0.1:20128 tidak terjangkau.';
+  const settings = store.getSettings?.() || {};
+  const base = String(settings.baseUrl || globalThis.__W3_CONFIG?.baseUrl || '');
+  const host = base.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  return host ? `Gateway ${host} tidak terjangkau.` : 'Gateway tidak terjangkau.';
 }
