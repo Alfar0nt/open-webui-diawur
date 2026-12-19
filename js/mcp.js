@@ -15,7 +15,7 @@ async function readSettings() {
     }
   } catch {}
   try {
-    const cfg = await (await fetch('./config.json', { cache: 'no-store' })).json();
+    const cfg = await (await fetch('/config.json', { cache: 'no-store' })).json();
     return { bridgeUrl: cfg.bridgeUrl || DEFAULT_BRIDGE };
   } catch {}
   return { bridgeUrl: DEFAULT_BRIDGE };

@@ -47,7 +47,7 @@ export function openSettings(trigger) {
   document.getElementById('s-apikey').focus();
 }
 
-function closeModal() {
+export function closeModal() {
   if (!modalEl || modalEl.hidden) return;
   modalEl.hidden = true;
   setShellInert(false);
@@ -134,7 +134,7 @@ function wire() {
     emit('theme:changed', { theme: t });
   });
   document.addEventListener('keydown', (e) => {
-    if (!modalEl || modalEl.hidden) return; // guard: modal tidak terbuka
+    if (!modalEl || modalEl.hidden || !modalEl.getClientRects().length) return; // guard: modal tidak terbuka/tersembunyi
     if (e.key === 'Tab') { handleTabKey(e); return; }
     if (e.key !== 'Escape') return;
     e.preventDefault();

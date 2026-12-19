@@ -3,7 +3,7 @@ import { bus, emit } from './bus.js';
 
 async function boot() {
   let config = {};
-  try { config = await (await fetch('./config.json', { cache: 'no-store' })).json(); } catch (e) { console.warn('config.json', e); }
+  try { config = await (await fetch('/config.json', { cache: 'no-store' })).json(); } catch (e) { console.warn('config.json', e); }
   window.__W3_CONFIG = config;
 
   const saved = localStorage.getItem('w3chat.theme') || 'light';

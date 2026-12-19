@@ -17,6 +17,7 @@ Status: **Terverifikasi planner** = direproduksi sendiri; **Audit worker** = dib
 - **Bukti (planner):** `e2e-bughunt.mjs` — setelah Settings → panic → keluar panic: `[inert]` berisi `top-bar-mount, sub-nav-mount, sidebar-mount, article-mount, rail-mount, footer-mount, cookie-mount`.
 - **Bukti (W2):** `modalDisplay: flex, modalVisible: true, inertCount: 7, active: BODY`.
 - **Fix minimal:** tutup modal saat panic masuk (`closeModal()` dari `settings.js` lewat import dinamis seperti `chat.js`), atau `exitPanic()` melepas semua `[inert]` + menyembunyikan `.settings-modal`.
+- **Status:** **DIPERBAIKI** — `closeModal` di-export & dipanggil dari `triggerPanic` (sebelum shell disembunyikan).
 
 ### 2. Request chat tidak punya timeout — gateway macet mengunci form selamanya
 - **File:** `js/chat.js:34-39` (`sendChat`), `js/chat.js:82-90` (`runHop`).
@@ -29,6 +30,7 @@ Status: **Terverifikasi planner** = direproduksi sendiri; **Audit worker** = dib
 - **Masalah:** panic mengubah URL ke `/sql/`; semua aset shell sudah absolut (`/js`, `/styles`), tetapi `config.json` masih relatif → diminta sebagai `/sql/config.json`. Dengan SPA fallback server mengembalikan `index.html` → `JSON.parse` gagal → `window.__W3_CONFIG = {}` → `baseUrl`/`model`/`systemPrompt` dari config hilang, chat jatuh ke default.
 - **Bukti (planner):** reload di `/sql/` → `__W3_CONFIG = {}` dan request tercatat `GET /sql/config.json`.
 - **Fix minimal:** `fetch('/config.json')` di kedua file.
+- **Status:** **DIPERBAIKI** — path absolut di `js/app.js` dan `js/mcp.js`.
 
 ### 4. Reload di `/sql/` 404 bila server dijalankan tanpa SPA fallback
 - **File:** `index.html` (aset absolut), `README.md` (perintah `serve -s`), `js/stealth.js:78` (`history.replaceState('/sql/')`).
@@ -44,6 +46,7 @@ Status: **Terverifikasi planner** = direproduksi sendiri; **Audit worker** = dib
 - **File:** `js/settings.js:29`, `js/settings.js:136-142`.
 - **Masalah:** guard Escape hanya memeriksa `modalEl.hidden`, padahal panic menyembunyikan `#modal-root` (bukan elemen modal). Escape saat decoy tampil memanggil `closeModal()` pada modal tak terlihat; `setShellInert(false)` ikut jalan. Satu akar dengan #1.
 - **Fix:** ikut ditutup oleh perbaikan #1; tambahkan guard `modalEl.getClientRects().length`.
+- **Status:** **DIPERBAIKI** — guard `getClientRects()` ditambahkan di handler keydown.
 
 ### 6. Judul tema berubah di modal tetapi tidak tersimpan saat Cancel/Escape
 - **File:** `js/settings.js:131-135` (handler `s-theme`), `js/settings.js:51-56` (`closeModal`).

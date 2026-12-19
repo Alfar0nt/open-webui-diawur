@@ -58,6 +58,10 @@ export async function triggerPanic() {
     const chat = await import('./chat.js'); // no static cycle with stealth
     chat.abortAll?.();
   } catch { /* nothing in flight */ }
+  try {
+    const settings = await import('./settings.js'); // close modal: lepas inert shell
+    settings.closeModal?.();
+  } catch { /* modal not built */ }
 
   if (typeof document !== 'undefined') {
     for (const sel of SHELL_MOUNTS) document.querySelector(sel)?.setAttribute('hidden', '');

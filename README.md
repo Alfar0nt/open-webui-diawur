@@ -155,3 +155,4 @@ node --test tests/*.test.mjs
 - **`/v1/models` times out** — 9Router can be slow on cold start; retry, or type the model name manually.
 - **MCP bridge shows `ready:false`** — normal; servers spawn lazily on the first tool call.
 - **Node resolves to a Windows shim** — open a WSL shell so `command -v node` points at a Linux `node`.
+- **Reload at `/sql/` gives 404** — you started `serve` without `-s`; use `npx --yes serve -s . -l 3000` (single-page mode is required after panic mode changes the URL).
