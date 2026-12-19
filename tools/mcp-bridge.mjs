@@ -3,6 +3,19 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
 const TIMEOUT_MS = 30000;
+const isWin = process.platform === 'win32';
+
+// mcp.json di-commit pakai path WSL (/mnt/c/...). Terjemahkan saat jalan di Windows native.
+function exePath(p) {
+  const m = /^\/mnt\/([a-z])(\/.*)?$/i.exec(p);
+  return m && isWin ? `${m[1].toUpperCase()}:${(m[2] || '').replace(/\//g, '\\')}` : p;
+}
+
+// Placeholder di mcp.json = folder home user Windows yang sebenarnya.
+function resolveRoot(arg) {
+  if (isWin && /^c:\\users\\yourname$/i.test(arg) && process.env.USERPROFILE) return process.env.USERPROFILE;
+  return arg;
+}
 
 function parseArgs(argv) {
   let port = 3001;
@@ -47,7 +60,7 @@ function spawnServer(name) {
   const def = serverDefs[name];
   if (!def) throw new Error(`unknown server: ${name}`);
   const cmd = def.command;
-  const proc = spawn(cmd[0], cmd.slice(1), { stdio: ['pipe', 'pipe', 'pipe'] });
+  const proc = spawn(exePath(cmd[0]), cmd.slice(1).map((a) => resolveRoot(exePath(a))), { stdio: ['pipe', 'pipe', 'pipe'] });
   const entry = { name, proc, pending: new Map(), buffer: '', ready: null, exited: false };
   proc.stdout.on('data', (chunk) => {
     entry.buffer += chunk.toString('utf8');
@@ -68,6 +81,14 @@ function spawnServer(name) {
     }
   });
   proc.stderr.on('data', (chunk) => { process.stderr.write(`[${name}] ${chunk}`); });
+  proc.stdin.on('error', () => {});
+  // spawn gagal (ENOENT dsb) harus jadi error HTTP, bukan crash process.
+  proc.on('error', (err) => {
+    entry.exited = true;
+    procs.delete(name);
+    for (const p of entry.pending.values()) { clearTimeout(p.timer); p.reject(err); }
+    entry.pending.clear();
+  });
   proc.on('exit', (code) => {
     entry.exited = true;
     procs.delete(name);

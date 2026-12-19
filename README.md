@@ -124,7 +124,8 @@ Edit this file to change the shipped defaults. (A value saved in Settings overri
   - **Inside WSL** — executable paths are `/mnt/...`, e.g. `"/mnt/c/Program Files/ArtCraft/PdfCraft/pdfcraft-cli.exe"`. This is what the committed `mcp.json` uses.
   - **Native Windows** (PowerShell/CMD) — executable paths are drive-letter, e.g. `"C:\\Program Files\\ArtCraft\\PdfCraft\\pdfcraft-cli.exe"`.
   - Detect: `grep -qi microsoft /proc/version && echo WSL || echo not-WSL`. On native Windows that file does not exist.
-  - File roots stay Windows-style (`C:\Users\...`) in both cases.
+  - You usually do **not** need to edit anything: the bridge rewrites `/mnt/c/...` to `C:\...` automatically when it runs on native Windows, so the committed `mcp.json` works in both places. `C:\Users\YourName` is replaced with your real home (`%USERPROFILE%`) on Windows.
+  - File roots stay Windows-style (`C:\Users\...`) in both cases. Set an explicit folder if you do not want your whole home readable.
 
 - **Ports** → app: `npx --yes serve . -l <port>`; bridge: `node tools/mcp-bridge.mjs --port <port>` (then set the matching **Bridge URL** in Settings).
 - **Panic / hide** → press **`Ctrl+Shift+X`** to replace the page with a static tutorial view.

@@ -80,3 +80,33 @@ test('bridge: cors preflight, tools list, tools call with spaced args', async (t
   assert.equal(parsed.text, 'hello world');
   assert.equal(parsed.path, '/a b/c');
 });
+
+test('bridge: missing executable returns 500, does not kill the server', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'br-miss-'));
+  const cfgPath = path.join(dir, 'mcp.json');
+  fs.writeFileSync(cfgPath, JSON.stringify({ servers: { gone: { command: ['/nope/definitely-missing.exe', 'mcp'] } } }));
+
+  const port = 3198;
+  const bridge = spawn(process.execPath, [path.resolve('tools/mcp-bridge.mjs'), '--port', String(port), '--config', cfgPath], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: process.cwd(),
+  });
+  t.after(() => { try { bridge.kill(); } catch {} });
+  let exited = false;
+  bridge.on('exit', () => { exited = true; });
+
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${port}/health`)).ok) break; } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+
+  const r = await fetch(`http://127.0.0.1:${port}/tools/call`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ server: 'gone', name: 'x', arguments: {} }),
+  });
+  assert.equal(r.status, 500);
+  assert.match((await r.json()).error, /ENOENT|spawn/);
+  assert.equal(exited, false);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
+});
